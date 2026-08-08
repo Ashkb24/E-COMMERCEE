@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop — Foundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Foundry<span>.</span></a>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="shop.html?category=Furniture">Furniture</a>
+      <a href="shop.html?category=Lighting">Lighting</a>
+    </nav>
+    <div class="header-actions">
+      <form class="search-form" role="search">
+        <input type="search" id="header-search" placeholder="Search the catalog" aria-label="Search products">
+      </form>
+      <a href="cart.html" class="cart-link">
+        Cart <span class="cart-badge" data-cart-count>0</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="shop-layout">
+    <aside class="filters">
+      <div class="filter-group">
+        <h3>Category</h3>
+        <div id="category-filters"></div>
+      </div>
+      <div class="filter-group">
+        <h3>Max price</h3>
+        <div class="price-range">
+          <input type="range" id="price-filter" min="0" max="650" step="10" value="650" aria-label="Maximum price">
+          <span class="price-value" id="price-value">Up to $650</span>
+        </div>
+      </div>
+      <a href="shop.html" class="clear-filters">Clear all filters</a>
+    </aside>
+
+    <div class="shop-main">
+      <div class="shop-header">
+        <p class="result-count" id="result-count"></p>
+        <select class="sort-select" id="sort-select" aria-label="Sort products">
+          <option value="default">Sort: Catalog order</option>
+          <option value="price-asc">Price: Low to high</option>
+          <option value="price-desc">Price: High to low</option>
+          <option value="name-asc">Name: A–Z</option>
+        </select>
+      </div>
+      <div class="product-grid" id="shop-grid"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 Foundry Goods Co.</span>
+      <span>Built as a portfolio project</span>
+    </div>
+  </div>
+</footer>
+
+<script src="product.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const state = {
+    q: params.get("q") || "",
+    categories: params.get("category") ? [params.get("category")] : [],
+    maxPrice: 650,
+    sort: "default"
+  };
+
+  // Build category checkboxes
+  const catFilterEl = document.getElementById("category-filters");
+  catFilterEl.innerHTML = CATEGORIES.map(cat => `
+    <label class="filter-option">
+      <input type="checkbox" value="${cat}" ${state.categories.includes(cat) ? "checked" : ""}>
+      ${cat}
+    </label>
+  `).join("");
+
+  document.getElementById("header-search").value = state.q;
+
+  function applyFilters() {
+    let results = PRODUCTS.filter(p => {
+      const matchesQuery = !state.q || p.name.toLowerCase().includes(state.q.toLowerCase())
+        || p.category.toLowerCase().includes(state.q.toLowerCase());
+      const matchesCategory = state.categories.length === 0 || state.categories.includes(p.category);
+      const matchesPrice = p.price <= state.maxPrice;
+      return matchesQuery && matchesCategory && matchesPrice;
+    });
+
+    if (state.sort === "price-asc") results.sort((a, b) => a.price - b.price);
+    if (state.sort === "price-desc") results.sort((a, b) => b.price - a.price);
+    if (state.sort === "name-asc") results.sort((a, b) => a.name.localeCompare(b.name));
+
+    document.getElementById("result-count").textContent =
+      `${results.length} object${results.length !== 1 ? "s" : ""}${state.q ? ` for "${state.q}"` : ""}`;
+    renderProductGrid(document.getElementById("shop-grid"), results);
+  }
+
+  catFilterEl.addEventListener("change", e => {
+    state.categories = [...catFilterEl.querySelectorAll("input:checked")].map(i => i.value);
+    applyFilters();
+  });
+
+  const priceInput = document.getElementById("price-filter");
+  priceInput.addEventListener("input", () => {
+    state.maxPrice = Number(priceInput.value);
+    document.getElementById("price-value").textContent =
+      state.maxPrice >= 650 ? "Up to $650" : `Up to $${state.maxPrice}`;
+    applyFilters();
+  });
+
+  document.getElementById("sort-select").addEventListener("change", e => {
+    state.sort = e.target.value;
+    applyFilters();
+  });
+
+  document.getElementById("header-search").addEventListener("keyup", e => {
+    if (e.key === "Enter") {
+      state.q = e.target.value.trim();
+      applyFilters();
+    }
+  });
+
+  applyFilters();
+</script>
+</body>
+</html>

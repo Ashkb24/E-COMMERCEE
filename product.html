@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Product — Foundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Foundry<span>.</span></a>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="shop.html?category=Furniture">Furniture</a>
+      <a href="shop.html?category=Lighting">Lighting</a>
+    </nav>
+    <div class="header-actions">
+      <form class="search-form" role="search">
+        <input type="search" placeholder="Search the catalog" aria-label="Search products">
+      </form>
+      <a href="cart.html" class="cart-link">
+        Cart <span class="cart-badge" data-cart-count>0</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="breadcrumb" id="breadcrumb"></p>
+  <div class="pdp-layout" id="pdp-content"></div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 Foundry Goods Co.</span>
+      <span>Built as a portfolio project</span>
+    </div>
+  </div>
+</footer>
+
+<script src="product.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  const id = new URLSearchParams(window.location.search).get("id");
+  const product = getProductById(id);
+  const content = document.getElementById("pdp-content");
+
+  if (!product) {
+    content.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>Object not found</h3><p>It may have been retired from the catalog. <a href="shop.html">Return to the shop →</a></p></div>`;
+  } else {
+    document.getElementById("page-title").textContent = product.name + " — Foundry";
+    document.getElementById("breadcrumb").innerHTML =
+      `<a href="index.html">Home</a> / <a href="shop.html?category=${encodeURIComponent(product.category)}">${product.category}</a> / ${product.name}`;
+
+    content.innerHTML = `
+      <div class="pdp-gallery">
+        <div class="pdp-gallery-main"><img id="main-image" src="${product.gallery[0]}" alt="${product.name}"></div>
+        <div class="pdp-gallery-thumbs">
+          ${product.gallery.map((src, i) => `<img src="${src}" class="${i === 0 ? "active" : ""}" data-src="${src}" alt="${product.name} view ${i + 1}">`).join("")}
+        </div>
+      </div>
+      <div class="pdp-info">
+        <span class="cat-no">No. ${product.no} — ${product.category}</span>
+        <h1>${product.name}</h1>
+        <p class="pdp-price">${formatPrice(product.price)}</p>
+        <p class="pdp-desc">${product.description}</p>
+        <div class="qty-row">
+          <div class="qty-stepper">
+            <button id="qty-minus" aria-label="Decrease quantity">−</button>
+            <span id="qty-display">1</span>
+            <button id="qty-plus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="add-btn" style="width:220px;">Add to cart</button>
+        <p class="pdp-added-msg" id="added-msg">Added to cart.</p>
+        <div class="pdp-details">
+          <h3>Details</h3>
+          <ul>${product.details.map(d => `<li>${d}</li>`).join("")}</ul>
+        </div>
+      </div>
+    `;
+
+    let qty = 1;
+    const qtyDisplay = document.getElementById("qty-display");
+    document.getElementById("qty-minus").addEventListener("click", () => {
+      qty = Math.max(1, qty - 1);
+      qtyDisplay.textContent = qty;
+    });
+    document.getElementById("qty-plus").addEventListener("click", () => {
+      qty += 1;
+      qtyDisplay.textContent = qty;
+    });
+    document.getElementById("add-btn").addEventListener("click", () => {
+      addToCart(product.id, qty);
+      const msg = document.getElementById("added-msg");
+      msg.classList.add("show");
+      setTimeout(() => msg.classList.remove("show"), 1800);
+    });
+
+    document.querySelectorAll(".pdp-gallery-thumbs img").forEach(thumb => {
+      thumb.addEventListener("click", () => {
+        document.getElementById("main-image").src = thumb.dataset.src;
+        document.querySelectorAll(".pdp-gallery-thumbs img").forEach(t => t.classList.remove("active"));
+        thumb.classList.add("active");
+      });
+    });
+  }
+</script>
+</body>
+</html>

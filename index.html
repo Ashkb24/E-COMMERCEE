@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundry — Objects worth keeping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Foundry<span>.</span></a>
+    <nav class="main-nav">
+      <a href="index.html" class="active">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="shop.html?category=Furniture">Furniture</a>
+      <a href="shop.html?category=Lighting">Lighting</a>
+    </nav>
+    <div class="header-actions">
+      <form class="search-form" role="search">
+        <input type="search" placeholder="Search the catalog" aria-label="Search products">
+      </form>
+      <a href="cart.html" class="cart-link">
+        Cart <span class="cart-badge" data-cart-count>0</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Est. catalog no. 001 — 012</span>
+    <h1>Objects worth keeping.</h1>
+    <p>A small, considered catalog of furniture, lighting, and everyday goods — chosen for how they age, not just how they photograph.</p>
+    <div class="hero-actions">
+      <a href="shop.html" class="btn btn-primary">Browse the catalog</a>
+      <a href="shop.html?category=Furniture" class="btn btn-outline">Furniture →</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img src="https://images.unsplash.com/photo-1503602642458-232111445657?w=1400&q=80" alt="Ridge Oak Chair in a sunlit room">
+    <div class="hero-tag">No. 003 — Ridge Oak Chair</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Featured this season</h2>
+      <a href="shop.html" class="view-all">View full catalog →</a>
+    </div>
+    <div class="product-grid" id="featured-grid"></div>
+  </div>
+</section>
+
+<section class="section section--no-border">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Shop by category</h2>
+    </div>
+    <div class="product-grid product-grid--4-col" id="category-tiles"></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>Foundry</h4>
+        <p class="footer-desc">A catalog of furniture, lighting, and everyday goods, numbered and kept in print.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <a href="shop.html">All products</a>
+        <a href="shop.html?category=Furniture">Furniture</a>
+        <a href="shop.html?category=Lighting">Lighting</a>
+        <a href="shop.html?category=Ceramics">Ceramics</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="#">Shipping</a>
+        <a href="#">Returns</a>
+        <a href="#">Care guide</a>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Foundry Goods Co.</span>
+      <span>Built as a portfolio project</span>
+    </div>
+  </div>
+</footer>
+
+<script src="product.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  renderProductGrid(document.getElementById("featured-grid"), PRODUCTS.filter(p => p.featured));
+
+  const catTiles = document.getElementById("category-tiles");
+  catTiles.innerHTML = CATEGORIES.map(cat => {
+    const sample = PRODUCTS.find(p => p.category === cat) || {};
+    return `
+      <a href="shop.html?category=${encodeURIComponent(cat)}" class="product-card">
+        <div class="product-thumb"><img src="${sample.image}" alt="${cat}"></div>
+        <p class="product-name">${cat}</p>
+      </a>`;
+  }).join("");
+</script>
+</body>
+</html>
